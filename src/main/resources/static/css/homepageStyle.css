@@ -57,6 +57,7 @@ body {
     color: #555;
     font-weight: 500;
     transition: color 0.3s;
+    cursor: pointer;
 }
 
 .nav-links a:hover {

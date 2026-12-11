@@ -36,7 +36,6 @@ if(resendEmailBtn !== null){
                 showResult.textContent = `${result.message}`;
                 showResult.textContent += `. You will be redirect to login`;
                 showResult.style.display = 'block';
-                showResult.style.color = 'green';
                 setTimeout(() => {
                     window.location.href = '/req/login';
                 }, 5000);

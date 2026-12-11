@@ -53,8 +53,7 @@ public class JwtFilter extends OncePerRequestFilter {
 
                 path.equals("/html/forgotPass.html") ||
                 path.equals("/req/forgotPass") ||
-                path.equals("/verify/forgotPass") ||
-                path.equals("/redis-test");
+                path.equals("/verify/forgotPass");
     }
 
     @Override

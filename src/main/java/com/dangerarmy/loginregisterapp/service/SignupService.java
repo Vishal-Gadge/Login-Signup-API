@@ -30,9 +30,10 @@ public class SignupService {
 
     @Transactional
     public void signup(SignupRequest user){
-        emailService.isValidEmail(user.getEmail());
+        String email = user.getEmail().trim().toLowerCase();
+        emailService.isValidEmail(email);
 
-        Optional<UserModel> existingAppUser = userRepo.findByEmail(user.getEmail());
+        Optional<UserModel> existingAppUser = userRepo.findByEmail(email);
 
         //first time signup, user not present
         if(existingAppUser.isEmpty()){
@@ -50,8 +51,8 @@ public class SignupService {
             VerifyUser verifyUser = new VerifyUser(savedUser, verifyToken);
             verifyUserRepo.save(verifyUser);
 
-            emailService.sendVerificationEmail(user.getEmail() , verifyToken);
-            log.info("User successfully signup with email :{}",emailService.maskEmail(user.getEmail()));
+            emailService.sendVerificationEmail(email , verifyToken);
+            log.info("User successfully signup with email :{}",emailService.maskEmail(email));
 
         //if user already present
         }else{
@@ -63,8 +64,8 @@ public class SignupService {
 
             if(verifyUser.isVerified()){
                 log.warn("{} is trying to signup again when it is already verified", emailService.maskEmail(user.getEmail()));
-                emailService.signupAttempted(user.getEmail());
-                emailService.sendAlreadyVerified(user.getEmail());
+                emailService.signupAttempted(email);
+                emailService.sendAlreadyVerified(email);
                 return;
             }
 
@@ -75,8 +76,8 @@ public class SignupService {
             verifyUser.setExpiresAt(new Date(System.currentTimeMillis()+(1000*60*10)));
             verifyUserRepo.save(verifyUser);
 
-            emailService.sendVerificationEmail(user.getEmail() , verifyToken);
-            log.info("User again tried signup but was not verified email :{}",emailService.maskEmail(user.getEmail()));
+            emailService.sendVerificationEmail(email , verifyToken);
+            log.info("User again tried signup but was not verified email :{}",emailService.maskEmail(email));
         }
     }
 }

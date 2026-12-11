@@ -32,56 +32,47 @@ public class ForgotPassService {
     private final SecureRandom secureRandom = new SecureRandom();
 
     public void forgotPassword(@RequestBody UserRequest userRequest, HttpServletRequest request) {
-        //for not spamming emails from one host ip for forgotPassword
-        redisRateLimiter.rateLimiter("forgot_pass_atm_ip_"+request.getRemoteAddr(),
-                10,Duration.ofSeconds(900));
-
-        emailService.isValidEmail(userRequest.getEmail());
+        String email = userRequest.getEmail();
+        emailService.isValidEmail(email);
 
         if(userRequest.getPassword().length() < 3){
-            throw new WeakPasswordException("Password is weak, Please consider defining strong password or " +
-                    "try combination of letters,numbers and symbols");
+            throw new WeakPasswordException("Password is weak, Please consider defining strong password or combination of letters,numbers and symbols");
         }
 
-        Optional<UserModel> dbuser = userRepo.findByEmail(userRequest.getEmail());
+        Optional<UserModel> dbuser = userRepo.findByEmail(email);
 
         if(dbuser.isEmpty()){
             //sleep added so that it matches the time of email process step
             try {
-                Thread.sleep(200);
+                Thread.sleep(1000);
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
-            log.error("User not found for forgot password service with email :{}",emailService.maskEmail(userRequest.getEmail()));
+            log.error("User not found for forgot password service with email :{}",emailService.maskEmail(email));
             throw new UsernameNotFoundException("If User present for the email, OTP has been sent");
         }
 
         //get only one chance so that only 1 otp exist for valid user email
-        redisRateLimiter.rateLimiter("forgot_pass_atm_email_"+userRequest.getEmail(),
-                1,Duration.ofSeconds(330));
+        redisRateLimiter.rateLimiter("forgot_pass_email_"+email, 1,Duration.ofSeconds(330));
 
         //generate otp through secure random inbuild class
         String otp = String.format("%06d", secureRandom.nextInt(1_000_000));
-        emailService.sendVerificationOtp(userRequest.getEmail(),otp);
+        emailService.sendVerificationOtp(email,otp);
 
         String key = "reset_password:"+otp;
         String hashPass = passwordEncoder.encode(userRequest.getPassword());
 
         //storing in redis hash
-        stringRedisTemplate.opsForHash().put(key, "email", userRequest.getEmail());
+        stringRedisTemplate.opsForHash().put(key, "email", email);
         stringRedisTemplate.opsForHash().put(key, "hashedPass", hashPass);
         stringRedisTemplate.expire(key, Duration.ofMinutes(5));
-        log.info("Forgot password request was successful for email :{}",emailService.maskEmail(userRequest.getEmail()));
+        log.info("Forgot password request was successful for email :{}",emailService.maskEmail(email));
     }
 
 
     //after sending email, for verification
     public void verifyForgotPass(String otp, HttpServletRequest request) {
-        //for not spamming emails from one host ip for forgotPassword
-        redisRateLimiter.rateLimiter("forgot_pass_atm_ip_"+request.getRemoteAddr(),
-                10,Duration.ofSeconds(900));
-
-        //same otp will not be spammed although its not good cause attacker will try with different comp
+        //same otp will not be spammed
         redisRateLimiter.rateLimiter("verify_otp_forgotPass_"+otp,3,Duration.ofSeconds(300));
 
         //null and length check
@@ -91,7 +82,6 @@ public class ForgotPassService {
 
         String key = "reset_password:"+otp;
         if(!otpExists(key)){
-            log.warn("OTP has expired of forgot password for the ip :{}",request.getRemoteAddr().substring(0,10));
             throw new ExpiredTokenException("OTP has been expired, Please try later");
         }
 

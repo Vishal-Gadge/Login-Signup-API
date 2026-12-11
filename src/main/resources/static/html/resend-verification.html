@@ -1,40 +1,31 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Email Verification link</title>
-    <style>
-        *{
-            background-color: cyan;
-            padding: 7px;
-            margin: 5px;
-            font-size: 1rem;
-        }
-        input{
-            width: 250px;
-            text-decoration: none;
-            border:1px solid black;
-        }
-        button{
-            border-radius: 10px;
-            text-decoration: none;
-            border: 1px solid black;
-        }
-    </style>
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <h1 style="font-size: 1.3rem;">Email verification</h1>
-    <div>
-        <input type="email" placeholder="JohnDoe123@gmail.com" id="resendVerificationEmail"><br>
+<section>
+    <div class="panel">
+        <h1>Email verification</h1>
+        <div class="inputbox">
+            <ion-icon name="mail-outline"></ion-icon>
+            <input type="email" id="resendVerificationEmail" placeholder=" ">
+            <label for="resendVerificationEmail">Email</label>
+        </div>
+
         <button type="button" id="resendEmailButton">
             <span id="resendBtnText">Send link</span>
             <span id="resendBtnSpinner" style="display: none;">⏳</span>
         </button>
 
-        <div id="result" style="display: none; color: red;"></div>
+        <div class="result" id="result" style="display: none;"></div>
     </div>
-
+</section>
 <script src="/js/resendEmail.js"></script>
 </body>
 </html>

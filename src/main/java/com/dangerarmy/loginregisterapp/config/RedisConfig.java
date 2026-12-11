@@ -30,10 +30,10 @@ public class RedisConfig {
         Map<String , RedisCacheConfiguration> cacheConfigs = Map.of(
                 "user",config.entryTtl(Duration.ofHours(1)),
                 "userRole",config.entryTtl(Duration.ofMinutes(10)),
-                "allUsers",config.entryTtl(Duration.ofMinutes(1)),
-                "allAdmins",config.entryTtl(Duration.ofMinutes(1)),
-                "test", config.entryTtl(Duration.ofSeconds(30))
-                );
+                "allUsers",config.entryTtl(Duration.ofMinutes(2)),
+                "allAdmins",config.entryTtl(Duration.ofMinutes(2))
+        );
+
         return RedisCacheManager.builder(connectionFactory)
                 .cacheDefaults(config)
                 .withInitialCacheConfigurations(cacheConfigs)

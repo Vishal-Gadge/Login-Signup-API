@@ -14,7 +14,7 @@ if(adminBtn != null){
         try{
             const result = await response.json();
             if(response.ok){
-                alert(result.message);
+                // alert(result.message);
                 window.location.href='/admin/showAdminPanel';
             }else{
                 alert("You are not Admin");
@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded',async () => {
 
 async function showAllAdmins(container,data){
     if(data.length !== 0){
-        container.innerHTML='<h2>Admin Data is:</h2><div id="resultSet"></div>';
+        container.innerHTML='<div id="resultSet"></div>';
         const resultSet = document.getElementById('resultSet');
         resultSet.innerHTML=`<table><thead>
             <tr><th>id</th><th>username</th><th>email</th></tr>
@@ -109,8 +109,6 @@ async function showAllAdmins(container,data){
     }
 }
 
-
-
 //to add new admin
 const addNewAdminBtn = document.querySelector('#addNewAdminBtn');
 if(addNewAdminBtn !== null){
@@ -118,23 +116,11 @@ if(addNewAdminBtn !== null){
         evt.preventDefault();
     
         let admin = {
-            username:document.querySelector('#name').value,
-            email:document.querySelector('#email').value,
-            password:document.querySelector('#password').value
+            email:document.querySelector('#email').value
         }
 
-        let confirmPassword = document.querySelector('#confirmPassword').value;
-
-        if(admin.username.trim() === "" ||
-            admin.email.trim() === "" ||
-            admin.password.trim() === "" ||
-            confirmPassword.trim() === ""){
-                alert("Kindly enter details first");
-                return;
-        }
-
-        if(admin.password !== confirmPassword){
-            alert("Password don't match Confirm password")
+        if(admin.email.trim() === "" ){
+            alert("Kindly enter details first");
             return;
         }
 
@@ -148,10 +134,10 @@ if(addNewAdminBtn !== null){
         const result = await response.json();
 
         if(response.ok){
-            alert("Admin Saved");
+            alert(result.message);
             window.location.href='/admin/showAdminPanel';
         }else{
-            alert("Admin saved failed");
+            alert(result.error);
             console.error("Admin saved failed");
         }
     })

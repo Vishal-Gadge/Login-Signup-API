@@ -1,28 +1,25 @@
 server:
   port: 8080
-  error:
-    include-message: always
-    include-binding-errors: always
 
 spring:
   data:
     redis:
-      host: redis
+      host: ${REDIS_HOST}
       port: 6379
-      time-to-live: 3600000
+      password: ${REDIS_PASSWORD:}
 
   datasource:
-    url: jdbc:mysql://mysql:3306/security
+    url: ${SPRING_DATASOURCE_URL}
     username: ${SPRING_DATASOURCE_USERNAME}
     password: ${SPRING_DATASOURCE_PASSWORD}
 
   jpa:
+    show-sql: ${SPRING_JPA_SHOW_SQL:false}
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      ddl-auto: ${SPRING_JPA_DDL_AUTO:validate}
     properties:
       hibernate:
-        format_sql: true
+        format_sql: ${SPRING_JPA_FORMAT_SQL:false}
     open-in-view: false
 
   mail:
@@ -36,7 +33,10 @@ spring:
           auth: true
           starttls:
             enable: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
 
 jwt:
   secret: ${JWT_SECRET}
-  expiration: 86400000
+  expiration: ${JWT_EXPIRATION}

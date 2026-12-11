@@ -34,13 +34,13 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers("/req/signup", "/req/login","/req/signup/save",
-                                    "/req/login/**","/req/login/verify","/favicon.ico","/test","/verify/email",
-                                    "/req/logout","/html/logout.html","/test/**",
-                                    "/req/forgotPass","/verify/forgotPass","/html/forgotPass.html","/redis-test",
-                                    "/html/resend-verification.html","/resend-email",
-                                    "/css/**","/js/**","/images/**","/static/**","/html/**","/favicon.ico")
+                                    "/req/login/**","/req/login/verify","/favicon.ico","/verify/email",
+                                    "/req/logout","/html/logout.html",
+                                    "/req/forgotPass","/verify/forgotPass","/html/forgotPass.html",
+                                    "/html/resend-verification.html","/resend-email","/html/verifyEmail.html",
+                                    "/css/**","/js/**","/images/**","/static/**","/favicon.ico")
                             .permitAll();
-                    auth.requestMatchers("/admin/**").hasRole("ADMIN");
+                    auth.requestMatchers("/admin/**", "/html/admin/**").hasRole("ADMIN");
                     auth.anyRequest().authenticated();
                 })
 

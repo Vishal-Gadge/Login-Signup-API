@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,29 +32,33 @@ public class LoginService {
     private final JwtService jwtService;
     private final RedisRateLimiter redisRateLimiter;
 
+    @Value("${jwt.expiration}")
+    private long jwtExpiration_ms;
+
+
     public void login(UserRequest req, HttpServletRequest request, HttpServletResponse response) {
-        //1hr 10 chances for ip so attacker won't spam email
-        redisRateLimiter.rateLimiter("login_limit_ip_"+request.getRemoteAddr() , 10, Duration.ofSeconds(3600));
-
-        //10min 3 chances for 1 email so attacker won't spam passwords
-        redisRateLimiter.rateLimiter("login_limit_email_"+req.getEmail(), 3, Duration.ofSeconds(600));
-
         if(req.getEmail().isEmpty() || req.getPassword().isEmpty()){
             throw new InvalidException("Credentials cannot be empty");
         }
 
-        //is valid email , will throw exception also if invalid
-        emailService.isValidEmail(req.getEmail());
+        String email = req.getEmail().trim().toLowerCase();
+
+        emailService.isValidEmail(email);
+
+        //did user even have attempts left?
+        redisRateLimiter.checkIfBlocked("login_limit_email_"+email, 3);
 
         Optional<UserModel> dbuser = userRepo.findByEmail(req.getEmail());
 
         //didn't get user for the email
         if(dbuser.isEmpty()){
+            redisRateLimiter.recordFailure("login_limit_email_"+email, Duration.ofMinutes(5));
             throw new InvalidException("Invalid Credentials");
         }
 
         //password check
-        if(!passwordEncoder.matches(req.getPassword() , dbuser.orElseThrow().getPassword())){
+        if(!passwordEncoder.matches(req.getPassword(), dbuser.orElseThrow().getPassword())){
+            redisRateLimiter.recordFailure("login_limit_email_"+email, Duration.ofMinutes(5));
             log.warn("Password don't match for email :{}",emailService.maskEmail(req.getEmail()));
             throw new InvalidException("Invalid Credentials");
         }
@@ -73,7 +78,7 @@ public class LoginService {
                 .httpOnly(true)
                 .secure(true)
                 .path("/")
-                .maxAge(Duration.ofHours(24))
+                .maxAge(Duration.ofMillis(jwtExpiration_ms))
                 .sameSite("LAX")
                 .build();
 

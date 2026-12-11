@@ -1,5 +1,6 @@
 package com.dangerarmy.loginregisterapp.controller;
 
+import com.dangerarmy.loginregisterapp.dto.AddNewAdmin;
 import com.dangerarmy.loginregisterapp.dto.AdminReqUsers;
 import com.dangerarmy.loginregisterapp.model.UserModel;
 import com.dangerarmy.loginregisterapp.repo.UserRepo;
@@ -33,13 +34,13 @@ public class AdminController {
     }
 
     @PostMapping("/addAdmin")
-    public ResponseEntity<Map<String, String>> addAdmin(@RequestBody UserModel admin){
+    public ResponseEntity<Map<String, String>> addAdmin(@RequestBody AddNewAdmin admin){
         try {
             adminService.addAdmin(admin);
             return ResponseEntity.ok(Map.of("message","Admin Saved Successfully"));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                                 .body(Map.of("error","Unfortunately Admin was not saved"));
+                                 .body(Map.of("error",e.getMessage()));
         }
     }
 
